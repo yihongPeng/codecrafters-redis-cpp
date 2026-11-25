@@ -55,6 +55,16 @@ int main(int argc, char **argv) {
   int client_fd = accept(server_fd, (struct sockaddr *) &client_addr, (socklen_t *) &client_addr_len);
   const std::string message = "+PONG\r\n";
   send(client_fd,message.data(),message.size(),0);
+  char buffer[64];
+  while (true)
+  {
+    ssize_t n = recv(client_fd,buffer,sizeof(buffer),0);
+    if(n <= 0){
+      break;
+    }
+    send(client_fd,message.data(),message.size(),0);
+  }
+  
   std::cout << "Client connected\n";
   
   close(server_fd);

@@ -56,7 +56,6 @@ int main(int argc, char **argv) {
   std::cout << "Client connected\n";
 
   const std::string message = "+PONG\r\n";
-  send(client_fd,message.data(),message.size(),0);
   char buffer[64];
   while (true)
   {

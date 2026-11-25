@@ -53,6 +53,8 @@ int main(int argc, char **argv) {
   // Uncomment the code below to pass the first stage
   
   int client_fd = accept(server_fd, (struct sockaddr *) &client_addr, (socklen_t *) &client_addr_len);
+  std::cout << "Client connected\n";
+
   const std::string message = "+PONG\r\n";
   send(client_fd,message.data(),message.size(),0);
   char buffer[64];
@@ -64,8 +66,6 @@ int main(int argc, char **argv) {
     }
     send(client_fd,message.data(),message.size(),0);
   }
-  
-  std::cout << "Client connected\n";
   
   close(server_fd);
 

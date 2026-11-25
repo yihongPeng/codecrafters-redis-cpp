@@ -65,7 +65,7 @@ int main(int argc, char **argv) {
       break;
     }
     std::cout.write(buffer,n);
-    send(client_fd,message.data(),message.size(),0);
+    if(std::string(buffer,n) == "PING") send(client_fd,message.data(),message.size(),0);
     
   }
   

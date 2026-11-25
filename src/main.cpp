@@ -55,7 +55,7 @@ int main(int argc, char **argv) {
   int client_fd = accept(server_fd, (struct sockaddr *) &client_addr, (socklen_t *) &client_addr_len);
   std::cout << "Client connected\n";
 
-  const std::string message = "+PONG";
+  const std::string message = "+PONG\r\n";
   send(client_fd,message.data(),message.size(),0);
   char buffer[64];
   while (true)
@@ -64,8 +64,9 @@ int main(int argc, char **argv) {
     if(n <= 0){
       break;
     }
+    std::cout.write(buffer,n);
     send(client_fd,message.data(),message.size(),0);
-    std::cout << "send pong\n";
+    
   }
   
   close(server_fd);

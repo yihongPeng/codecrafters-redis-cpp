@@ -65,6 +65,7 @@ int main(int argc, char **argv) {
       break;
     }
     send(client_fd,message.data(),message.size(),0);
+    std::cout << "send pong\n";
   }
   
   close(server_fd);

@@ -22,6 +22,7 @@ void hanleConnect(int client_fd)
     {
       break;
     }
+    std::cout.write(buffer, n);
     pending.append(buffer,n);
     while(true){
       Parser::Status result = parser.parse(pending);
@@ -34,7 +35,7 @@ void hanleConnect(int client_fd)
         send(client_fd, message.data(), message.size(), 0);
       }
     }
-    std::cout.write(buffer, n);
+    
     // send(client_fd, message.data(), message.size(), 0);
   }
 

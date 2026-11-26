@@ -101,11 +101,8 @@ public:
             }
             state_ = State::size;
             return Status::NeedMore;
-
-            
-
-            
         }
+        return Status::NeedMore;
     }
     void clear(){
         current_cmd_ = {};

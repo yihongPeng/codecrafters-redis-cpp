@@ -1,6 +1,39 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+#include <mutex>
+// 全局实例
+inline KVStore g_kv;
+
+// 单例写法
+class KVStore
+{
+public:
+    static KVStore &instance()
+    {
+        static KVStore ins;
+        return ins;
+    }
+    void set(const std::string &key, const std::string &val)
+    {
+        std::lock_guard<std::mutex> lk(mtx_);
+        data_[key] = val;
+    }
+    std::string get(const std::string &key)
+    {
+        std::lock_guard<std::mutex> lk(mtx_);
+        auto it = data_.find(key);
+        if (it == data_.end())
+            return "";
+        return it->second;
+    }
+
+private:
+    KVStore() = default;
+    std::mutex mtx_;
+    std::unordered_map<std::string,std::string> data_;
+};
+
 struct client
 {
     int argc{};
@@ -23,19 +56,25 @@ std::string ECHO_Func(client *c)
 }
 std::string SET_Func(client *c)
 {
-    std::string &res = c->argv[1];
+    KVStore::instance().set(c->argv[1],c->argv[2]);
+    return "+OK\r\n";
+}
+std::string GET_Func(client *c)
+{
+    std::string res = KVStore::instance().get(c->argv[1]);
     return "$" + std::to_string(res.size()) + "\r\n" + res + "\r\n";
 }
 class Parser
 {
 private:
 public:
-    Parser(/* args */):state_(State::head) {}
+    Parser(/* args */) : state_(State::head) {}
     ~Parser() {}
     std::unordered_map<std::string, command> comtable_{
         {"PING", {1, PING_Func}},
         {"ECHO", {2, ECHO_Func}},
-        {"SET",  {3, SET_Func}}
+        {"SET", {3, SET_Func}},
+        {"GET", {2, GET_Func}}
         };
     enum class Status
     {
@@ -66,7 +105,7 @@ public:
             auto it = pending.find("\r\n");
             if (it != std::string::npos)
             {
-                current_cmd_.argc = std::stoi(pending.substr(1, it-1));
+                current_cmd_.argc = std::stoi(pending.substr(1, it - 1));
                 state_ = State::size;
                 pending.erase(0, it + 2);
                 return parse(pending);
@@ -80,7 +119,7 @@ public:
             auto it = pending.find("\r\n");
             if (it != std::string::npos)
             {
-                current_arg_len_ = std::stoi(pending.substr(1, it-1));
+                current_arg_len_ = std::stoi(pending.substr(1, it - 1));
                 state_ = State::arg;
                 pending.erase(0, it + 2);
                 return parse(pending);
@@ -113,12 +152,14 @@ public:
         }
         return Status::NeedMore;
     }
-    void clear(){
+    void clear()
+    {
         current_cmd_ = {};
         receive_argc_ = 0;
         current_arg_len_ = 0;
     }
-    std::string getResponse(){
+    std::string getResponse()
+    {
         return comtable_[current_cmd_.argv[0]].p(&current_cmd_);
     }
 };

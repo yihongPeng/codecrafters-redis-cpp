@@ -32,6 +32,7 @@ void hanleConnect(int client_fd)
         continue;
       }else{
         std::string message = parser.getResponse();
+        parser.clear();
         send(client_fd, message.data(), message.size(), 0);
       }
     }

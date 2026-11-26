@@ -9,11 +9,12 @@
 #include <netdb.h>
 #include <thread>
 #include <vector>
+#include "Parser.h"
 void hanleConnect(int client_fd)
 {
-  const std::string message = "+PONG\r\n";
   char buffer[64];
-
+  std::string pending{};
+  Parser parser;
   while (true)
   {
     ssize_t n = recv(client_fd, buffer, sizeof(buffer), 0);
@@ -21,8 +22,20 @@ void hanleConnect(int client_fd)
     {
       break;
     }
+    pending.append(buffer,n);
+    while(true){
+      Parser::Status result = parser.parse(pending);
+      if(result == Parser::Status::Invalid){
+        return ; 
+      }else if(result == Parser::Status::NeedMore){
+        continue;
+      }else{
+        std::string message = parser.getResponse();
+        send(client_fd, message.data(), message.size(), 0);
+      }
+    }
     std::cout.write(buffer, n);
-    send(client_fd, message.data(), message.size(), 0);
+    // send(client_fd, message.data(), message.size(), 0);
   }
 
   close(client_fd);

@@ -2,8 +2,6 @@
 #include <unordered_map>
 #include <vector>
 #include <mutex>
-// 全局实例
-inline KVStore g_kv;
 
 // 单例写法
 class KVStore

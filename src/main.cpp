@@ -29,7 +29,7 @@ void hanleConnect(int client_fd)
       if(result == Parser::Status::Invalid){
         return ; 
       }else if(result == Parser::Status::NeedMore){
-        continue;
+        break;;
       }else{
         std::string message = parser.getResponse();
         parser.clear();

@@ -62,6 +62,7 @@ public:
                 current_cmd_.argc = std::stoi(pending.substr(1, it-1));
                 state_ = State::size;
                 pending.erase(0, it + 2);
+                return parse(pending);
             }
             return Status::NeedMore;
         }
@@ -75,6 +76,7 @@ public:
                 current_arg_len_ = std::stoi(pending.substr(1, it-1));
                 state_ = State::arg;
                 pending.erase(0, it + 2);
+                return parse(pending);
             }
             return Status::NeedMore;
         }
@@ -100,7 +102,7 @@ public:
                 return Status::Ready;
             }
             state_ = State::size;
-            return Status::NeedMore;
+            return parse(pending);
         }
         return Status::NeedMore;
     }

@@ -16,7 +16,12 @@ std::string PING_Func(client *c)
 {
     return "+PONG\r\n";
 }
-std::string Echo_Func(client *c)
+std::string ECHO_Func(client *c)
+{
+    std::string &res = c->argv[1];
+    return "$" + std::to_string(res.size()) + "\r\n" + res + "\r\n";
+}
+std::string SET_Func(client *c)
 {
     std::string &res = c->argv[1];
     return "$" + std::to_string(res.size()) + "\r\n" + res + "\r\n";
@@ -29,7 +34,9 @@ public:
     ~Parser() {}
     std::unordered_map<std::string, command> comtable_{
         {"PING", {1, PING_Func}},
-        {"ECHO", {2, Echo_Func}}};
+        {"ECHO", {2, ECHO_Func}},
+        {"SET",  {3, SET_Func}}
+        };
     enum class Status
     {
         Invalid,

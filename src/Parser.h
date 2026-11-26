@@ -61,6 +61,9 @@ std::string SET_Func(client *c)
 std::string GET_Func(client *c)
 {
     std::string res = KVStore::instance().get(c->argv[1]);
+    if(res.empty()){
+        return "$-1\r\n";
+    }
     return "$" + std::to_string(res.size()) + "\r\n" + res + "\r\n";
 }
 class Parser

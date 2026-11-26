@@ -56,7 +56,7 @@ public:
         {
             if (pending.at(0) != '*')
                 return Status::Invalid;
-            auto it = pending.find('\r\n');
+            auto it = pending.find("\r\n");
             if (it != std::string::npos)
             {
                 current_cmd_.argc = std::stoi(pending.substr(1, it-1));
@@ -69,7 +69,7 @@ public:
         {
             if (pending.at(0) != '$')
                 return Status::Invalid;
-            auto it = pending.find('\r\n');
+            auto it = pending.find("\r\n");
             if (it != std::string::npos)
             {
                 current_arg_len_ = std::stoi(pending.substr(1, it-1));
